@@ -2,194 +2,62 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    />
-    <meta
-      name="description"
-      content="Extract a global color transformation from two photographs and export a Hald CLUT Level 8 PNG."
-    />
-    <title>✿ Ritter's LUT Generator ✿</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Generate a Hald CLUT from two photographs or apply a .cube / Hald PNG LUT to a photograph. Processing stays on this device." />
+    <title>✿ Ritter's LUT Studio ✿</title>
   </head>
   <body>
     <main class="app">
-      <header class="hero">
-        <div>
-          <p class="eyebrow">LOCAL · PRIVATE · HALD CLUT LEVEL 8</p>
-          <h1>✿&nbsp;Ritter's LUT Generator&nbsp;✿</h1>
-          <p class="lead">
-            Recover a global RGB color transformation from an original and
-            edited photograph.
-          </p>
-        </div>
+      <nav class="mode-nav" aria-label="Choose tool">
+        <button id="generateModeButton" class="mode-button is-active" type="button" aria-pressed="true">GENERATE LUT</button>
+        <button id="applyModeButton" class="mode-button" type="button" aria-pressed="false">APPLY LUT</button>
+      </nav>
 
-        <button id="resetButton" class="button button-secondary" type="button">
-          RESET
-        </button>
-      </header>
-
-      <section class="upload-grid" aria-label="Image upload">
-        <article class="upload-card">
-          <div class="card-heading">
-            <div>
-              <span class="step">01</span>
-              <h2>✿ ORIGINAL</h2>
-            </div>
-            <span id="originalMeta" class="file-meta">No image</span>
-          </div>
-
-          <label id="originalDrop" class="drop-zone">
-            <input
-              id="originalInput"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-            />
-            <img id="originalPreview" alt="Original preview" hidden />
-            <span class="drop-copy">
-              <strong>Drop original image</strong>
-              <small>or click to select PNG, JPEG or WebP</small>
-            </span>
-          </label>
-        </article>
-
-        <article class="upload-card">
-          <div class="card-heading">
-            <div>
-              <span class="step">02</span>
-              <h2>✿ EDITED</h2>
-            </div>
-            <span id="editedMeta" class="file-meta">No image</span>
-          </div>
-
-          <label id="editedDrop" class="drop-zone">
-            <input
-              id="editedInput"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-            />
-            <img id="editedPreview" alt="Edited preview" hidden />
-            <span class="drop-copy">
-              <strong>Drop edited image</strong>
-              <small>or click to select PNG, JPEG or WebP</small>
-            </span>
-          </label>
-        </article>
-      </section>
-
-      <section class="generate-panel">
-        <div>
-          <span class="step">03</span>
-          <h2>GENERATE</h2>
-          <p>
-            Images remain on this device. No upload, backend or external API is
-            used.
-          </p>
-        </div>
-
-        <button id="generateButton" class="button button-primary" disabled>
-          ✿ GENERATE LUT ✿
-        </button>
-      </section>
-
-      <section id="progressPanel" class="progress-panel" hidden>
-        <div class="progress-labels">
-          <span id="progressStage">Preparing images…</span>
-          <strong id="progressPercent">0%</strong>
-        </div>
-        <div
-          class="progress-track"
-          role="progressbar"
-          aria-valuemin="0"
-          aria-valuemax="100"
-        >
-          <div id="progressBar" class="progress-bar"></div>
-        </div>
-      </section>
-
-      <div id="message" class="message" hidden></div>
-
-      <section id="resultSection" class="result-section" hidden>
-        <div class="section-heading">
+      <section id="generateMode" class="mode-panel">
+        <header class="hero">
           <div>
-            <span class="step">04</span>
-            <h2>RESULT</h2>
+            <p class="eyebrow">LOCAL · PRIVATE · HALD CLUT LEVEL 8</p>
+            <h1>✿ Ritter's LUT Generator ✿</h1>
+            <p class="lead">Recover a global RGB color transformation from an original and edited photograph.</p>
           </div>
-          <button id="downloadButton" class="button button-primary">
-            DOWNLOAD PNG
-          </button>
-        </div>
-
-        <div class="result-grid">
-          <article class="result-card lut-card">
-            <img id="lutPreview" alt="Generated Hald CLUT" />
-            <div class="result-details">
-              <div>
-                <span>FORMAT</span>
-                <strong>PNG RGB</strong>
-              </div>
-              <div>
-                <span>SIZE</span>
-                <strong>512 × 512</strong>
-              </div>
-              <div>
-                <span>LUT</span>
-                <strong>64³ / Level 8</strong>
-              </div>
-            </div>
+        </header>
+        <div class="reset-row"><button id="generateResetButton" class="button button-secondary" type="button">RESET</button></div>
+        <section class="upload-grid" aria-label="Image upload">
+          <article class="upload-card">
+            <div class="card-heading"><div><span class="step">01</span><h2>✿ ORIGINAL</h2></div><span id="originalMeta" class="file-meta">No image</span></div>
+            <label id="originalDrop" class="drop-zone"><input id="originalInput" type="file" accept="image/png,image/jpeg,image/webp" /><img id="originalPreview" alt="Original preview" hidden /><span class="drop-copy"><strong>Drop original image</strong><small>or click to select PNG, JPEG or WebP</small></span></label>
           </article>
-
-          <article class="metrics-card">
-            <h3>QUALITY ESTIMATE</h3>
-            <dl>
-              <div>
-                <dt>RGB MAE</dt>
-                <dd id="maeMetric">—</dd>
-              </div>
-              <div>
-                <dt>Mean ΔE76</dt>
-                <dd id="deltaMetric">—</dd>
-              </div>
-              <div>
-                <dt>Registration</dt>
-                <dd id="registrationMetric">—</dd>
-              </div>
-              <div>
-                <dt>Samples</dt>
-                <dd id="samplesMetric">—</dd>
-              </div>
-            </dl>
-            <p class="metric-note">
-              Error is measured against corresponding pixels in the edited
-              image. Spatial masks and local effects cannot be represented by a
-              3D LUT.
-            </p>
+          <article class="upload-card">
+            <div class="card-heading"><div><span class="step">02</span><h2>✿ EDITED</h2></div><span id="editedMeta" class="file-meta">No image</span></div>
+            <label id="editedDrop" class="drop-zone"><input id="editedInput" type="file" accept="image/png,image/jpeg,image/webp" /><img id="editedPreview" alt="Edited preview" hidden /><span class="drop-copy"><strong>Drop edited image</strong><small>or click to select PNG, JPEG or WebP</small></span></label>
           </article>
-        </div>
-
-        <article class="comparison">
-          <div class="comparison-heading">
-            <h3>ORIGINAL / LUT PREVIEW</h3>
-            <label class="switch-label">
-              <span>Original</span>
-              <input id="comparisonToggle" type="checkbox" />
-              <span class="switch"></span>
-              <span>LUT</span>
-            </label>
+        </section>
+        <section class="generate-panel"><div><span class="step">03</span><h2>GENERATE</h2><p>Images remain on this device. No upload, backend or external API is used.</p></div><button id="generateButton" class="button button-primary" type="button" disabled>✿ GENERATE LUT ✿</button></section>
+        <section id="generateProgressPanel" class="progress-panel" hidden><div class="progress-labels"><span id="generateProgressStage">Preparing images…</span><strong id="generateProgressPercent">0%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="generateProgressBar" class="progress-bar"></div></div></section>
+        <div id="generateMessage" class="message" hidden></div>
+        <section id="generateResultSection" class="result-section" hidden>
+          <div class="section-heading"><div><span class="step">04</span><h2>RESULT</h2></div><button id="downloadLutButton" class="button button-primary" type="button">DOWNLOAD PNG</button></div>
+          <div class="result-grid">
+            <article class="result-card lut-card"><img id="lutPreview" alt="Generated Hald CLUT" /><div class="result-details"><div><span>FORMAT</span><strong>PNG RGB</strong></div><div><span>SIZE</span><strong>512 × 512</strong></div><div><span>LUT</span><strong>64³ / Level 8</strong></div></div></article>
+            <article class="metrics-card"><h3>QUALITY ESTIMATE</h3><dl><div><dt>RGB MAE</dt><dd id="maeMetric">—</dd></div><div><dt>Mean ΔE76</dt><dd id="deltaMetric">—</dd></div><div><dt>Registration</dt><dd id="registrationMetric">—</dd></div><div><dt>Samples</dt><dd id="samplesMetric">—</dd></div></dl><p class="metric-note">Error is measured against corresponding pixels in the edited image. Spatial masks and local effects cannot be represented by a 3D LUT.</p></article>
           </div>
+          <article class="comparison"><div class="comparison-heading"><h3>ORIGINAL / LUT PREVIEW</h3><label class="switch-label"><span>Original</span><input id="generateComparisonToggle" type="checkbox" /><span class="switch"></span><span>LUT</span></label></div><div class="comparison-frame"><img id="generateComparisonOriginal" alt="Original image" /><img id="generateComparisonResult" alt="Original image with generated LUT" hidden /></div></article>
+        </section>
+      </section>
 
-          <div class="comparison-frame">
-            <img id="comparisonOriginal" alt="Original image" />
-            <img
-              id="comparisonResult"
-              alt="Original image with generated LUT"
-              hidden
-            />
-          </div>
-        </article>
+      <section id="applyMode" class="mode-panel" hidden>
+        <header class="hero"><div><p class="eyebrow">LOCAL · PRIVATE · LUT APPLICATION</p><h1>✿ Ritter's LUT Studio ✿</h1><p class="lead">Apply a 3D color lookup table to a photograph. Supports .cube files and 512 × 512 Hald CLUT PNG files.</p></div></header>
+        <div class="reset-row"><button id="applyResetButton" class="button button-secondary" type="button">RESET</button></div>
+        <section class="upload-grid apply-upload-grid" aria-label="Photo and LUT upload">
+          <article class="upload-card"><div class="card-heading"><div><span class="step">01</span><h2>✿ PHOTO</h2></div><span id="applyPhotoMeta" class="file-meta">No image</span></div><label id="applyPhotoDrop" class="drop-zone"><input id="applyPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" /><img id="applyPhotoPreview" alt="Photo preview" hidden /><span class="drop-copy"><strong>Drop photograph</strong><small>or click to select PNG, JPEG or WebP</small></span></label></article>
+          <article class="upload-card"><div class="card-heading"><div><span class="step">02</span><h2>✿ LUT FILE</h2></div><span id="applyLutMeta" class="file-meta">No LUT</span></div><label id="applyLutDrop" class="drop-zone lut-drop-zone"><input id="applyLutInput" type="file" accept=".cube,.png,text/plain,image/png" /><span class="lut-file-icon">✿</span><span class="drop-copy"><strong>Drop LUT file</strong><small>or click to select .cube or Hald CLUT .png</small></span></label></article>
+        </section>
+        <section class="generate-panel"><div><span class="step">03</span><h2>APPLY</h2><p>Your photo and LUT stay on this device. Processing runs locally in your browser.</p></div><button id="applyButton" class="button button-primary" type="button" disabled>✿ APPLY LUT ✿</button></section>
+        <section id="applyProgressPanel" class="progress-panel" hidden><div class="progress-labels"><span id="applyProgressStage">Preparing image…</span><strong id="applyProgressPercent">0%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="applyProgressBar" class="progress-bar"></div></div></section>
+        <div id="applyMessage" class="message" hidden></div>
+        <section id="applyResultSection" class="result-section" hidden><div class="section-heading"><div><span class="step">04</span><h2>RESULT</h2></div><button id="downloadPhotoButton" class="button button-primary" type="button">DOWNLOAD PNG</button></div><article class="comparison"><div class="comparison-heading"><h3>ORIGINAL / LUT PREVIEW</h3><label class="switch-label"><span>Original</span><input id="applyComparisonToggle" type="checkbox" /><span class="switch"></span><span>LUT</span></label></div><div class="comparison-frame"><img id="applyComparisonOriginal" alt="Original photograph" /><img id="applyComparisonResult" alt="Photograph with applied LUT" hidden /></div></article></section>
       </section>
     </main>
-
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
